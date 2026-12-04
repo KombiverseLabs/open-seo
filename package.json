@@ -76,7 +76,7 @@
   },
   "dependencies": {
     "@ai-sdk/react": "^3.0.211",
-    "@better-auth/api-key": "1.7.28",
+    "@better-auth/api-key": "1.6.22",
     "@cloudflare/ai-chat": "^0.10.1",
     "@cloudflare/think": "0.15.1",
     "@cloudflare/workers-oauth-provider": "^0.10.2",
@@ -95,7 +95,7 @@
     "agents": "0.20.1",
     "ai": "^6.0.199",
     "autumn-js": "^1.2.33",
-    "better-auth": "^1.7.28",
+    "better-auth": "^1.6.22",
     "cloudflare": "^5.2.0",
     "daisyui": "^5.5.5",
     "drizzle-orm": "^0.45.2",
