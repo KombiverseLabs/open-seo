@@ -196,6 +196,9 @@ describe("Agents SDK v2 MCP transport", () => {
     const call = (origin?: string) =>
       handleAuthenticatedOpenSeoMcpRequest(
         request("POST", modernToolsList, {
+          // SEP-2243: @modelcontextprotocol/server >= 2.3 answers a modern
+          // request POST without the standard headers with 400 (-32020).
+          "MCP-Protocol-Version": "2026-07-28",
           "Mcp-Method": "tools/list",
           ...(origin ? { Origin: origin } : {}),
         }),
