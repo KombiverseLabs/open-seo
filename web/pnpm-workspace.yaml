@@ -29,3 +29,8 @@ overrides:
   image-size: "^2.0.3"
   # GHSA-mrhx-c7xc-m3w5 (zod 4 line only; zod 3 has no fixed release)
   "zod@^4": "^4.6.6"
+  # Medium and low advisories with a fix inside the parent's major (2026-12-05).
+  # GHSA-4x5r-pxfx-6jf8
+  "@babel/core@^7": "^7.29.6"
+  # GHSA-rj75-hqrm-r3gf, GHSA-w9m9-85wc-3x92
+  "postcss-selector-parser@^7": "^7.1.6"
