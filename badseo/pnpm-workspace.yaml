@@ -1,3 +1,25 @@
 minimumReleaseAge: 11520
 minimumReleaseAgeExclude:
   - "@every-app/*"
+
+# 2026-12 advisory floors (OSV sweep). Major-bounded on purpose: an override
+# replaces the parent's range, and a "name@^N" key only touches that major.
+overrides:
+  # GHSA-p6vx-979v-rg4c (critical) and four high seroval advisories
+  seroval: "^1.6.8"
+  # GHSA-68fv-2mgg-jv7q
+  source-map-js: "^1.2.2"
+  # GHSA-73wf-gq98-2v4g, GHSA-c83g-rgw3-j3cx
+  browserslist: "^4.28.7"
+  # GHSA-2883-xcg3-v3hh, GHSA-5p4m-2wfm-xmqj, GHSA-52cp-r559-cp3m
+  "js-yaml@^4": "^4.3.2"
+  # GHSA-28wg-ghj8-5hjv, GHSA-2v37-7h3g-55p8, GHSA-xwg4-73v4-xw9w
+  "nanoid@^3": "^3.3.18"
+  # GHSA-6g55-p6wh-862q, GHSA-r28c-9q8g-f849
+  postcss: "^8.5.18"
+  # GHSA-2m5v-pch6-74hx and eight more undici advisories
+  "undici@^7": "^7.30.1"
+  # GHSA-37g9-w4hg-h9qr, GHSA-96hv-2xvq-fx4p
+  "ws@^8": "^8.23.0"
+  # GHSA-mrhx-c7xc-m3w5
+  "zod@^4": "^4.6.6"
