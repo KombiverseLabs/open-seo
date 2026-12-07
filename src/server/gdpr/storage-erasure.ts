@@ -1,4 +1,4 @@
-import { getAuth } from "@/lib/auth";
+import { getProviderAccessToken } from "@/server/auth/provider-access-token";
 import type { OnboardingChatAgent } from "@/server/features/onboarding/OnboardingChatAgent";
 import type { SamChatAgent } from "@/server/features/sam/SamChatAgent";
 import { captureServerError } from "@/server/lib/posthog";
@@ -142,14 +142,11 @@ async function revokeGoogleAccount(
 ): Promise<GoogleRevocationResult> {
   let accessToken: string | undefined;
   try {
-    const result = await getAuth().api.getAccessToken({
-      body: {
-        userId,
-        providerId: account.providerId,
-        accountId: account.accountId,
-      },
+    accessToken = await getProviderAccessToken({
+      userId,
+      providerId: account.providerId,
+      providerAccountId: account.accountId,
     });
-    accessToken = result?.accessToken;
   } catch {
     // If Better Auth cannot mint a token, the locally stored grant is no longer
     // usable. The Postgres transaction still removes its encrypted token row.

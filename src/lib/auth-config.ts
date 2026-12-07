@@ -67,14 +67,26 @@ export function createBaseAuthConfig(options?: {
         invitationLimit: 20,
         ...options?.organization,
       }),
+      // Use static Google OAuth endpoints instead of discoveryUrl: in Better
+      // Auth 1.7, genericOAuth resolves discoveryUrl via outbound fetch() inside
+      // plugin.init() on the module-scoped auth singleton, which would trigger
+      // cross-request I/O failures in workerd and leave providers permanently
+      // unregistered for getAccessToken on transient discovery failures.
       genericOAuth({
         config: [
           {
             providerId: GSC_OAUTH_PROVIDER_ID,
             clientId: env.GOOGLE_CLIENT_ID?.trim() ?? "",
             clientSecret: env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
-            discoveryUrl:
-              "https://accounts.google.com/.well-known/openid-configuration",
+            authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenUrl: "https://oauth2.googleapis.com/token",
+            userInfoUrl: "https://openidconnect.googleapis.com/v1/userinfo",
+            accountSubject: ({ profile }) =>
+              typeof profile.sub === "string"
+                ? profile.sub
+                : typeof profile.id === "string"
+                  ? profile.id
+                  : "",
             scopes: [...GSC_OAUTH_SCOPES],
             accessType: "offline", // request a refresh token
             prompt: "select_account consent",
@@ -84,8 +96,15 @@ export function createBaseAuthConfig(options?: {
             providerId: GA4_OAUTH_PROVIDER_ID,
             clientId: env.GOOGLE_CLIENT_ID?.trim() ?? "",
             clientSecret: env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
-            discoveryUrl:
-              "https://accounts.google.com/.well-known/openid-configuration",
+            authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenUrl: "https://oauth2.googleapis.com/token",
+            userInfoUrl: "https://openidconnect.googleapis.com/v1/userinfo",
+            accountSubject: ({ profile }) =>
+              typeof profile.sub === "string"
+                ? profile.sub
+                : typeof profile.id === "string"
+                  ? profile.id
+                  : "",
             scopes: [...GA4_OAUTH_SCOPES],
             accessType: "offline",
             prompt: "select_account consent",

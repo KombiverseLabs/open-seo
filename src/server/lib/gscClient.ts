@@ -1,4 +1,4 @@
-import { getAuth } from "@/lib/auth";
+import { getProviderAccessToken } from "@/server/auth/provider-access-token";
 import { GSC_OAUTH_PROVIDER_ID } from "@/shared/gsc";
 import { GscApiError, GscTokenError } from "./gscErrors";
 
@@ -85,18 +85,18 @@ export function createGscClient(opts: {
   gscAccountId?: string;
 }) {
   async function getToken(): Promise<string> {
-    let result: { accessToken?: string } | undefined;
+    let accessToken: string | undefined;
     try {
-      // Headerless call: getAccessToken trusts body.userId when no request
-      // session is present, and auto-refreshes via the genericOAuth provider.
-      // Works in every auth mode — self-hosted builds the same Better Auth
-      // instance once BETTER_AUTH_SECRET is set.
-      result = await getAuth().api.getAccessToken({
-        body: {
-          providerId: GSC_OAUTH_PROVIDER_ID,
-          userId: opts.userId,
-          ...(opts.gscAccountId ? { accountId: opts.gscAccountId } : {}),
-        },
+      // Resolves the Better Auth account row and mints/refreshes the token via
+      // Better Auth's headerless getAccessToken API. Works in every auth mode —
+      // self-hosted builds the same Better Auth instance once BETTER_AUTH_SECRET
+      // is set.
+      accessToken = await getProviderAccessToken({
+        providerId: GSC_OAUTH_PROVIDER_ID,
+        userId: opts.userId,
+        ...(opts.gscAccountId !== undefined
+          ? { providerAccountId: opts.gscAccountId }
+          : {}),
       });
     } catch (error) {
       throw new GscTokenError(
@@ -104,12 +104,12 @@ export function createGscClient(opts: {
         error,
       );
     }
-    if (!result?.accessToken) {
+    if (!accessToken) {
       throw new GscTokenError(
         "Search Console returned no access token (grant revoked or expired).",
       );
     }
-    return result.accessToken;
+    return accessToken;
   }
 
   async function request<T>(
