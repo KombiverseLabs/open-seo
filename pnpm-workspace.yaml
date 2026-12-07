@@ -21,22 +21,12 @@ minimumReleaseAgeExclude:
   - "cross-spawn"
 
 # Advisories triaged as not applicable. Re-review when the parent updates.
-# - GHSA-965c-763c-88jm, GHSA-r4xp-prcw-77qf, GHSA-q84f-53jg-9ppm: better-auth
-#   <1.7.7 account takeover via the Magic Link plugin (with OAuth state in the
-#   database), the OAuth Proxy plugin, and the deviceAuthorization() plugin.
-#   This app enables none of those plugins (captcha, organization,
-#   genericOAuth, api-key only), so the paths cannot run. The fixed 1.7 line
-#   removes genericOAuthClient()/oauth2.link() and moves the OAuth callback
-#   routes, so it ships with the auth-path migration, not as a floor.
 # - GHSA-67mh-4wv8-2f99: esbuild <=0.24.2 dev-server CORS. Only reachable via
 #   drizzle-kit's bundled @esbuild-kit loader (dev-time CLI); drizzle-kit never
 #   starts esbuild's serve mode, so the vulnerable path cannot execute.
 auditConfig:
   ignoreGhsas:
     - GHSA-67mh-4wv8-2f99
-    - GHSA-965c-763c-88jm
-    - GHSA-r4xp-prcw-77qf
-    - GHSA-q84f-53jg-9ppm
 
 # Security floors (added 2026-07) for transitive deps with published advisories
 # where the parent hasn't shipped a bump yet. Each range sits inside what the

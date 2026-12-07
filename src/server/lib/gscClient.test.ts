@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  getAccessToken: vi.fn(),
+  getProviderAccessToken: vi.fn(),
   fetch: vi.fn<typeof fetch>(),
 }));
 
-vi.mock("@/lib/auth", () => ({
-  getAuth: () => ({ api: { getAccessToken: mocks.getAccessToken } }),
+vi.mock("@/server/auth/provider-access-token", () => ({
+  getProviderAccessToken: mocks.getProviderAccessToken,
 }));
 
 function jsonResponse(body: unknown, status = 200) {
@@ -15,8 +15,8 @@ function jsonResponse(body: unknown, status = 200) {
 
 describe("gscClient", () => {
   beforeEach(() => {
-    mocks.getAccessToken.mockReset();
-    mocks.getAccessToken.mockResolvedValue({ accessToken: "tok_123" });
+    mocks.getProviderAccessToken.mockReset();
+    mocks.getProviderAccessToken.mockResolvedValue("tok_123");
     mocks.fetch.mockReset();
     vi.stubGlobal("fetch", mocks.fetch);
   });
@@ -48,23 +48,22 @@ describe("gscClient", () => {
       gscAccountId: "google-sub-a",
     }).listSites();
 
-    expect(mocks.getAccessToken).toHaveBeenCalledWith({
-      body: {
-        providerId: "google-search-console",
-        userId: "u1",
-        accountId: "google-sub-a",
-      },
+    expect(mocks.getProviderAccessToken).toHaveBeenCalledWith({
+      providerId: "google-search-console",
+      userId: "u1",
+      providerAccountId: "google-sub-a",
     });
   });
 
-  it("omits accountId for the legacy null-account fallback", async () => {
+  it("omits providerAccountId for the legacy null-account fallback", async () => {
     mocks.fetch.mockResolvedValue(jsonResponse({ siteEntry: [] }));
     const { createGscClient } = await import("./gscClient");
 
     await createGscClient({ userId: "u1" }).listSites();
 
-    expect(mocks.getAccessToken).toHaveBeenCalledWith({
-      body: { providerId: "google-search-console", userId: "u1" },
+    expect(mocks.getProviderAccessToken).toHaveBeenCalledWith({
+      providerId: "google-search-console",
+      userId: "u1",
     });
   });
 
@@ -161,7 +160,7 @@ describe("gscClient", () => {
   });
 
   it("throws GscTokenError when no access token can be minted", async () => {
-    mocks.getAccessToken.mockRejectedValue(new Error("revoked"));
+    mocks.getProviderAccessToken.mockRejectedValue(new Error("revoked"));
     const { createGscClient, GscTokenError } = await import("./gscClient");
     await expect(
       createGscClient({ userId: "u1" }).listSites(),
