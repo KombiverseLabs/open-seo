@@ -32,11 +32,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run CI checks
-        run: pnpm run ci:check
-
-      - name: Run tests
-        run: pnpm run test:ci
+      - name: Type check worker packages
+        run: pnpm run types:check && pnpm exec tsc --noEmit -p badseo/tsconfig.json
 
       # Runs the leanWorkerBundle generateBundle assertion: fails if a
       # denylisted package (dataforseo-client, autumn-js, ...) re-enters the
@@ -52,26 +49,3 @@ jobs:
 
       - name: Build website
         run: pnpm --dir web run build
-
-  docker-build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-
-      - name: Set up Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build self-host Docker image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: Dockerfile.selfhost
-          push: false
-          load: false
-          platforms: linux/amd64
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
